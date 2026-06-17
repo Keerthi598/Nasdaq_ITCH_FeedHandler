@@ -1,0 +1,8 @@
+/build/*
+/buildToolScripts/*
+
+/data/12302019.NASDAQ_ITCH50
+
+/generator/.venv/*
+/.vscode/*
+/.idea/*

@@ -1,0 +1,167 @@
+protocols:
+  ITCH50:
+    messages:
+      - type: "S"
+        name: "SystemEvent"
+        skippable: false
+        length: 11
+        fields:
+          - { name: "stock_locate", type: "uint16_t", bytes: 2 }
+          - { name: "tracking_number", type: "uint16_t", bytes: 2 }
+          - { name: "timestamp", type: "uint48_t", bytes: 6 }
+          - { name: "event_code", type: "uint8_t", bytes: 1 }
+
+      - type: "A"
+        name: "AddOrder"
+        skippable: false
+        length: 35
+        fields:
+          - { name: "stock_locate", type: "uint16_t", bytes: 2 }
+          - { name: "tracking_number", type: "uint16_t", bytes: 2 }
+          - { name: "timestamp", type: "uint48_t", bytes: 6 }
+          - { name: "order_reference_number", type: "uint64_t", bytes: 8 }
+          - { name: "buy_sell_indicator", type: "char", bytes: 1 }
+          - { name: "shares", type: "uint32_t", bytes: 4 }
+          - { name: "stock", type: "uint64_t", bytes: 8 }
+          - { name: "price", type: "uint32_t", bytes: 4 }
+      
+      - type: "D"
+        name: "OrderDelete"
+        skippable: false
+        length: 18
+        fields:
+          - { name: "stock_locate", type: "uint16_t", bytes: 2 }
+          - { name: "tracking_number", type: "uint16_t", bytes: 2 }
+          - { name: "timestamp", type: "uint48_t", bytes: 6 }
+          - { name: "order_reference_number", type: "uint64_t", bytes: 8 }
+      
+      - type: "R"
+        name: "StockDirectoryMessage"
+        skippable: false
+        length: 38
+        fields:
+          - { name: "stock_locate", type: "uint16_t", bytes: 2 }
+          - { name: "tracking_number", type: "uint16_t", bytes: 2 }
+          - { name: "timestamp", type: "uint48_t", bytes: 6 }
+          - { name: "stock", type: "char[8]", bytes: 8 }
+          - { name: "market_category", type: "char", bytes: 1 }
+          - { name: "financial_status_indicator", type: "char", bytes: 1 }
+          - { name: "round_lot_size", type: "uint32_t", bytes: 4 }
+          - { name: "round_lots_only", type: "char", bytes: 1 }
+          - { name: "issue_classification", type: "char", bytes: 1 }
+          - { name: "issue_sub_type", type: "uint16_t", bytes: 2 }
+          - { name: "authenticity", type: "char", bytes: 1 }
+          - { name: "short_sale_threshold_indicator", type: "char", bytes: 1 }
+          - { name: "IPO_flag", type: "char", bytes: 1 }
+          - { name: "LULD_reference_price_tier", type: "char", bytes: 1 }
+          - { name: "ETP_flag", type: "char", bytes: 1 }
+          - { name: "ETP_leverage_factor", type: "uint32_t", bytes: 4 }
+          - { name: "inverse_indicator", type: "char", bytes: 1 }
+
+      - type: "E"
+        name: "AddOrder_OrderExecuted"
+        skippable: false
+        length: 30
+        fields:
+          - { name: "stock_locate", type: "uint16_t", bytes: 2 }
+          - { name: "tracking_number", type: "uint16_t", bytes: 2 }
+          - { name: "timestamp", type: "uint48_t", bytes: 6 }
+          - { name: "order_reference_number", type: "uint64_t", bytes: 8 }
+          - { name: "exectued_shares", type: "uint32_t", bytes: 4 }
+          - { name: "match_number", type: "uint64_t", bytes: 8 }
+
+      - type: "X"
+        name: "OrderCancel"
+        skippable: false
+        length: 22
+        fields:
+          - { name: "stock_locate", type: "uint16_t", bytes: 2 }
+          - { name: "tracking_number", type: "uint16_t", bytes: 2 }
+          - { name: "timestamp", type: "uint48_t", bytes: 6 }
+          - { name: "order_reference_number", type: "uint64_t", bytes: 8 }
+          - { name: "cancelled_shares", type: "uint32_t", bytes: 4 }
+      
+      - type: "H"
+        name: "StockTradingActionMessage"
+        skippable: true
+        length: 24
+      
+      - type: "Y"
+        name: "RegSHOShortSalePriceTest"
+        skippable: true
+        length: 19
+      
+      - type: "L"
+        name: "MarketParticipantPosition"
+        skippable: true
+        length: 25
+
+      - type: "V"
+        name: "MarketWideCircuitBreaker"
+        skippable: true
+        length: 34
+
+      - type: "W"
+        name: "MarketWideCircuitBreakerStatus"
+        skippable: true
+        length: 11
+
+      - type: "K"
+        name: "QuotingPeriodUpdate"
+        skippable: true
+        length: 27
+
+      - type: "J"
+        name: "LimitUpLimitDown"
+        skippable: true
+        length: 34
+
+      - type: "h"
+        name: "OperationalHalt"
+        skippable: true
+        length: 20
+
+      - type: "F"
+        name: "AddOrderMPIDMessage"
+        skippable: true
+        length: 39
+
+      - type: "C"
+        name: "AddOrder_OrderExecutedWithPrice"
+        skippable: true
+        length: 35
+
+      - type: "U"
+        name: "OrderReplace"
+        skippable: true
+        length: 34
+
+      - type: "P"
+        name: "TradeMessage"
+        skippable: true
+        length: 43
+
+      - type: "Q"
+        name: "CrossTrade"
+        skippable: true
+        length: 39
+
+      - type: "B"
+        name: "BrokenTrade"
+        skippable: true
+        length: 18
+
+      - type: "I"
+        name: "NOIIMessage"
+        skippable: true
+        length: 49
+      
+      - type: "O"
+        name: "DirectListingWithCapitalRaise"
+        skippable: true
+        length: 47
+
+      - type: "N"
+        name: "RetailInterestMessage"
+        skippable: true
+        length: 19

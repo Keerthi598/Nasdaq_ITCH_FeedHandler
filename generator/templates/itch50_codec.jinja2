@@ -1,0 +1,77 @@
+// Auto Generated Protocol header
+// DO NOT MODIFY the generated .hpp
+#pragma once
+#include <cstdint>
+#include <cstring>
+#include <x86intrin.h>
+
+#pragma pack(push, 1)
+
+{% for msg in protocols.ITCH50.messages if not msg.skippable %}
+struct {{ msg.name }} {
+    {% for field in msg.fields %}
+    {% if field.type == "uint48_t" %}
+    uint8_t raw_{{ field.name }}[6];
+    [[nodiscard]] inline uint64_t get_{{ field.name }}() const noexcept {
+        return  (static_cast<uint64_t>(raw_{{ field.name }}[0]) << 40) |
+                (static_cast<uint64_t>(raw_{{ field.name }}[1]) << 32) |
+                (static_cast<uint64_t>(raw_{{ field.name }}[2]) << 24) |
+                (static_cast<uint64_t>(raw_{{ field.name }}[3]) << 16) |
+                (static_cast<uint64_t>(raw_{{ field.name }}[4]) <<  8) |
+                (static_cast<uint64_t>(raw_{{ field.name }}[5]));
+    }
+    {% elif field.type == "char[8]" %}
+    char raw_{{ field.name }}[8];
+    [[nodiscard]] inline const char* get_{{ field.name }}() const noexcept {
+        return raw_{{ field.name }};
+    }
+    {% else %}
+    {{ field.type }} raw_{{ field.name }};
+    {% if field.type  == "char" %}
+    [[nodiscard]] inline char get_{{ field.name }}() const noexcept {
+        return raw_{{ field.name }};
+    }
+    {% else %}
+    [[nodiscard]] inline {{ field.type }} get_{{ field.name }}() const noexcept {
+        if constexpr (sizeof({{ field.type }}) == 8)
+            return __builtin_bswap64(raw_{{ field.name }});
+        else if constexpr (sizeof({{ field.type }}) == 4)
+            return __builtin_bswap32(raw_{{ field.name }});
+        else if constexpr (sizeof({{ field.type }}) == 2)
+            return __builtin_bswap16(raw_{{ field.name }});
+    }
+    {% endif %}
+    {% endif %}
+    {% endfor %}
+};
+{% endfor %}
+
+#pragma pack(pop)
+
+class ProtocolHandler {
+public:
+    virtual ~ProtocolHandler() = default;
+    {% for msg in protocols.ITCH50.messages if not msg.skippable %}
+    virtual void on_message(const {{ msg.name }}& msg) = 0;
+    {% endfor %}
+};
+
+template <typename Handler>
+inline size_t dispatch_packet(const char* buffer, Handler& handler) noexcept {
+    char msg_type = buffer[0];
+    const char* payload = buffer + 1;
+
+    switch (msg_type) {
+        {% for msg in protocols.ITCH50.messages %}
+        case '{{ msg.type }}':
+            {% if msg.skippable %}
+            return 1 + {{ msg.length }};
+            {% else %}
+            handler.on_message(*reinterpret_cast<const {{ msg.name }}*>(payload));
+            return 1 + sizeof({{ msg.name }});
+            {% endif %}
+        {% endfor %}
+        default:
+            return 1;
+    }
+}
